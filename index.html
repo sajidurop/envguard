@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnvGuard — Stop “works on my machine” env bugs.</title>
+<meta name="description" content="Compare environment files across dev, staging and production. Detect missing and unexpected variables, validate types against a schema, and never expose a secret value.">
+<meta name="keywords" content="env checker, environment variables, config comparison">
+<meta name="author" content="Sajidur">
+<meta property="og:title" content="EnvGuard — Stop “works on my machine” env bugs.">
+<meta property="og:description" content="Compare environment files across dev, staging and production. Detect missing and unexpected variables, validate types against a schema, and never expose a secret value.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alltoolfree.site">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="index, follow">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EnvGuard","applicationCategory":"DeveloperApplication","operatingSystem":"Web","author":{"@type":"Person","name":"Sajidur","url":"https://alltoolfree.site"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT"}</script>
+<style>
+:root{--primary:#475569;--accent:#e2e8f0;--bg:#f8fafc;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+header h1{font-size:19px;margin:0}header .tag{color:var(--muted);font-size:13px}
+header nav{margin-left:auto;display:flex;gap:12px;align-items:center;font-size:14px}
+header nav a{color:var(--ink);text-decoration:none}header nav a:hover{color:var(--primary)}
+main{max-width:1020px;margin:0 auto;padding:22px 16px 40px}
+.hero{background:var(--accent);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.hero h2{margin:0 0 6px;font-size:22px}.hero p{margin:0;color:#334155}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+button:hover{filter:brightness(.96)}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit;background:#fff}
+textarea{width:100%}input[type=file]{border:none;padding:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.bad td{background:#fef2f2}.muted{color:var(--muted);font-size:13px}.ok{color:#15803d;font-weight:600}.warn{color:#b45309;font-weight:600}
+.issue{border-left:4px solid #f59e0b;background:#fffbeb;padding:10px 12px;border-radius:8px;margin-bottom:8px}
+.issue.error{border-color:#dc2626;background:#fef2f2}.issue.info{border-color:#64748b;background:#f8fafc}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stats>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:var(--muted)}
+.shot{max-width:100%;border:1px solid var(--line);border-radius:8px}
+canvas.shot{width:100%;height:auto}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+code{background:#f1f5f9;padding:1px 5px;border-radius:5px;font-size:13px}
+.imgWrap{position:relative;display:inline-block;max-width:100%}.imgWrap img{max-width:100%;border-radius:8px;display:block}
+.pin{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;transform:translate(-50%,-50%);cursor:pointer}
+.traceRow{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:13px}.tName{min-width:150px}.tBar{height:10px;border-radius:5px;display:inline-block}
+footer{border-top:1px solid var(--line);background:var(--card);padding:20px;text-align:center;font-size:14px;color:var(--muted)}
+footer a{color:var(--primary);text-decoration:none;margin:0 6px}footer a:hover{text-decoration:underline}
+body.client-view .admin-only{display:none}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:50}
+dialog{border:1px solid var(--line);border-radius:12px;padding:20px;max-width:420px}
+</style>
+</head>
+<body class="compare">
+<header>
+<div class="logo">E</div>
+<div><h1>EnvGuard</h1><div class="tag">Stop “works on my machine” env bugs. · v1.0.0</div></div>
+<nav><a href="#app">App</a><a href="#how">How it works</a><button id="aboutBtn">About</button></nav>
+</header>
+<main id="app">
+<div class="hero"><h2>Stop “works on my machine” env bugs.</h2><p>Compare environment files across dev, staging and production. Detect missing and unexpected variables, validate types against a schema, and never expose a secret value.</p></div>
+<div class="grid3"><div class="panel"><h3>.env — dev</h3><textarea id="env-dev" rows="8"></textarea></div><div class="panel"><h3>.env — staging</h3><textarea id="env-staging" rows="8"></textarea></div><div class="panel"><h3>.env — prod</h3><textarea id="env-prod" rows="8"></textarea></div></div>
+<div class="panel"><label>Schema (JSON: variable → type: number | boolean | url)<textarea id="schema" rows="3" placeholder='{"PORT":"number","DEBUG":"boolean"}'></textarea></label><br><button id="compareBtn" class="primary">Compare environments</button> <button id="sampleBtn">Load sample</button> <button id="exportBtn">Export report</button><p id="summary"></p><p class="muted">Values are masked on screen and never leave your browser.</p></div>
+<div class="panel"><h3>Comparison</h3><table><thead><tr><th>Variable</th><th>Dev</th><th>Staging</th><th>Prod</th></tr></thead><tbody id="table"></tbody></table></div>
+<div class="panel" id="how"><h3>How it works</h3><p>Paste your dev, staging and production .env contents (values are masked on screen and never uploaded). EnvGuard lists every variable, flags missing ones per environment, and validates types from your JSON schema.</p><p class="muted">Data is stored only in your browser (localStorage) unless a feature explicitly fetches a URL or API you enter. Run <code>npm start</code> for the real server — live checks run server-side and history is saved on disk. Opening <code>index.html</code> directly still works in browser-only mode.</p></div>
+</main>
+<footer>
+<p><strong>EnvGuard v1.0.0</strong> · Created by <a href="https://alltoolfree.site" target="_blank" rel="noopener">Sajidur</a> · Open Source (MIT)</p>
+<p><a href="https://alltoolfree.site" target="_blank" rel="noopener">AllToolFree ↗</a> <a href="https://alltoolfree.site" target="_blank" rel="noopener">More free tools ↗</a> <a href="https://github.com/sajidurop/envguard" target="_blank" rel="noopener">View source on GitHub ↗</a> <a href="https://alltoolfree.site" target="_blank" rel="noopener">Discover AllToolFree ↗</a></p>
+<p class="muted">Self-hostable. Works offline except for features that fetch a URL or API you supply.</p>
+</footer>
+<dialog id="aboutDlg"><h3>About EnvGuard</h3><p>Compare environment files across dev, staging and production. Detect missing and unexpected variables, validate types against a schema, and never expose a secret value.</p><p>Created by <a href="https://alltoolfree.site" target="_blank" rel="noopener">Sajidur</a></p><p><a href="https://alltoolfree.site" target="_blank" rel="noopener">Discover AllToolFree ↗</a> — more free tools by the same creator.</p><p class="muted">MIT License. Version 1.0.0.</p><button id="closeDlg">Close</button></dialog>
+<div id="toast"></div>
+<script>
+const BRAND={creator:"Sajidur",website:"https://alltoolfree.site",repository:"https://github.com/sajidurop/envguard",product:"EnvGuard",version:"1.0.0"};
+const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
+function save(k,v){try{localStorage.setItem("envguard:"+k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{const v=JSON.parse(localStorage.getItem("envguard:"+k));return v==null?d:v}catch(e){return d}}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("aboutBtn").onclick=()=>document.getElementById("aboutDlg").showModal();
+document.getElementById("closeDlg").onclick=()=>document.getElementById("aboutDlg").close();
+
+function parseEnv(t){const o={};t.split('\n').forEach(l=>{const m=l.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);if(m)o[m[1]]=m[2].trim().replace(/^["']|["']$/g,'')});return o}
+function mask(v){return v.length<=4?'••••':v.slice(0,2)+'••••'+v.slice(-2)}
+function compare(){
+ const envs={};['dev','staging','prod'].forEach(k=>{envs[k]=parseEnv($('#env-'+k).value)});
+ const allKeys=[...new Set(Object.values(envs).flatMap(Object.keys))].sort();
+ let schema={};try{schema=JSON.parse($('#schema').value||'{}')}catch(e){toast('Schema is not valid JSON');return}
+ const rows=allKeys.map(k=>{
+  const cells=['dev','staging','prod'].map(env=>{
+   const v=envs[env][k];
+   if(v===undefined)return '<td class="bad">MISSING</td>';
+   const rule=schema[k];
+   let warn='';
+   if(rule==='number'&&isNaN(+v))warn=' — not a number';
+   if(rule==='url'&&!/^https?:\/\//.test(v))warn=' — not a URL';
+   if(rule==='boolean'&&!['true','false'].includes(v.toLowerCase()))warn=' — not true/false';
+   return `<td>${esc(mask(v))}${warn?'<span class="warn">'+esc(warn)+'</span>':''}</td>`;
+  }).join('');
+  const missing=['dev','staging','prod'].filter(e=>envs[e][k]===undefined);
+  return `<tr><td><b>${esc(k)}</b>${missing.length?'<br><span class="warn">missing in: '+missing.join(', ')+'</span>':''}</td>${cells}</tr>`;
+ }).join('');
+ $('#table').innerHTML=rows||'<tr><td colspan="4">Paste at least one .env file.</td></tr>';
+ const missingCount=allKeys.filter(k=>['dev','staging','prod'].some(e=>envs[e][k]===undefined)).length;
+ $('#summary').textContent=allKeys.length+' variables · '+missingCount+' with a missing value in some environment';
+ const h=load('reports',[]);h.unshift({at:new Date().toISOString(),keys:allKeys.length,missing:missingCount});save('reports',h.slice(0,20));
+}
+$('#compareBtn').onclick=compare;
+$('#sampleBtn').onclick=()=>{$('#env-dev').value='DATABASE_URL=postgres://localhost:5432/app\nAPI_KEY=dev_key_123\nDEBUG=true\nPORT=3000';$('#env-staging').value='DATABASE_URL=postgres://staging:5432/app\nAPI_KEY=staging_key_456\nPORT=3000';$('#env-prod').value='DATABASE_URL=postgres://prod:5432/app\nAPI_KEY=prod_key_789\nDEBUG=false\nPORT=3000';$('#schema').value=JSON.stringify({PORT:'number',DEBUG:'boolean',DATABASE_URL:'url'},null,2)};
+$('#exportBtn').onclick=()=>download('envguard-report.json',JSON.stringify(load('reports',[]),null,2));
+
+
+/* __REAL_SERVER_WIRING__ */
+async function __api(path, body){
+  try{
+    const r = await fetch(path, {method: body ? 'POST' : 'GET', headers: {'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined});
+    if(!r.ok) return null;
+    return await r.json();
+  }catch(e){ return null; }
+}
+let __serverUp = false;
+__api('/api/health').then(h => {
+  if(h && h.ok){
+    __serverUp = true;
+    const nav = document.querySelector('header nav');
+    if(nav){ const s=document.createElement('span'); s.textContent='● Live server'; s.style.cssText='color:#15803d;font-weight:600;font-size:13px'; nav.prepend(s); }
+  }
+});
+function __on(btnId, fn){
+  document.addEventListener('click', async (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('#'+btnId) : null;
+    if(t && __serverUp){ e.stopPropagation(); e.preventDefault(); await fn(); }
+  }, true);
+}
+function __v(id){ const el=document.getElementById(id); return el ? el.value : ''; }
+
+__on('compareBtn', async ()=>{
+  const out=await __api('/api/check',{dev:__v('env-dev'), staging:__v('env-staging'), prod:__v('env-prod')});
+  if(!out || out.error){ toast(out?out.error:'Server check failed'); return; }
+  const tb=document.getElementById('table');
+  if(tb) tb.innerHTML=out.rows.map(r=>'<tr class="'+(r.secret||r.missing.length?'bad':'')+'"><td>'+esc(r.key)+'</td><td>'+esc(r.dev??'—')+'</td><td>'+esc(r.staging??'—')+'</td><td>'+esc(r.prod??'—')+'</td></tr>').join('');
+  const s=document.getElementById('summary'); if(s) s.textContent=out.totals.keys+' variables · '+out.totals.missing+' with missing values · '+out.totals.secrets+' look like secrets (values masked, server-side).';
+});
+
+</script>
+</body>
+</html>

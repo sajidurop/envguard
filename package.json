@@ -1,0 +1,13 @@
+{
+  "name": "envguard",
+  "version": "1.0.0",
+  "description": "Stop \u201cworks on my machine\u201d env bugs.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
